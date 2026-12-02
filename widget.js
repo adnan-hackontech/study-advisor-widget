@@ -11,6 +11,7 @@
     if (chatUrl.protocol !== 'https:' && chatUrl.protocol !== 'http:') return;
     frameUrl = new URL(chatUrl.href);
     frameUrl.searchParams.set('embed', '1');
+    frameUrl.searchParams.set('widget-shell', '1');
   } catch {
     return;
   }
@@ -37,11 +38,12 @@
         z-index: 2147483000;
         direction: ltr;
         font: 14px/1.4 system-ui, sans-serif;
-        color: #eef0f8;
+        color: #17243b;
+        color-scheme: light;
       }
       *, *::before, *::after { box-sizing: border-box; }
       button { font: inherit; color: inherit; cursor: pointer; }
-      button:focus-visible, a:focus-visible { outline: 2px solid #c7b3ff; outline-offset: 2px; }
+      button:focus-visible, a:focus-visible { outline: 2px solid #4338ca; outline-offset: 2px; }
       .launcher {
         display: grid; place-items: center; width: 56px; height: 56px;
         border: 1px solid #a5a7ff; border-radius: 50%;
@@ -50,30 +52,38 @@
       .launcher:hover { background: #3730a3; }
       dialog {
         position: fixed; inset: auto var(--right) calc(var(--bottom) + 68px) auto;
-        margin: 0; padding: 0; border: 1px solid #363d60; border-radius: 16px;
+        margin: 0; padding: 0; border: 1px solid #cbd5e5; border-radius: 16px;
         width: min(400px, calc(100% - var(--right) - var(--left)));
         height: min(580px, calc(100vh - var(--bottom) - var(--top) - 68px));
         height: min(580px, calc(100dvh - var(--bottom) - var(--top) - 68px));
         max-width: none; max-height: none;
-        background: #0b0e1a; color: inherit; overflow: hidden; box-shadow: 0 12px 36px #0005;
+        background: #f6f8fc; color: inherit; overflow: hidden; box-shadow: 0 12px 36px #16244233;
       }
       dialog[open] { display: flex; flex-direction: column; }
       dialog:modal { inset: calc(var(--top) + var(--viewport-top, 0px)) var(--right)
           calc(var(--bottom) + var(--viewport-bottom, 0px)) var(--left);
         width: auto; height: auto; }
-      dialog::backdrop { background: #0b0e1a99; }
+      dialog::backdrop { background: #16244255; }
       .bar {
         flex: none; display: flex; justify-content: space-between; align-items: center;
-        gap: 8px; padding: 4px 8px 4px 14px; background: #161a2c; border-bottom: 1px solid #363d60;
+        gap: 8px; padding: 4px 8px 4px 14px; background: #fff; border-bottom: 1px solid #d9e0ed;
       }
       .actions { display: flex; align-items: center; gap: 8px; }
-      .standalone { display: inline-flex; align-items: center; min-height: 32px; color: #d0c5ff; }
+      .standalone { display: inline-flex; align-items: center; min-height: 32px; color: #4338ca; }
       .close {
         flex: none; display: grid; place-items: center; width: 44px; height: 44px;
         padding: 0; font-size: 25px; line-height: 1; border: 0; border-radius: 8px; background: transparent;
       }
-      .close:hover { background: #282d44; }
-      iframe { display: block; flex: 1; min-height: 0; width: 100%; border: 0; background: #0b0e1a; }
+      .close:hover { background: #edf1f8; }
+      .placeholder { flex: 1; min-height: 0; display: grid; place-content: center; gap: 6px;
+        padding: 14px; overflow: auto; text-align: center; color: #495873; }
+      .placeholder strong { color: #17243b; font-size: 17px; }
+      iframe { display: block; flex: 1; min-height: 0; width: 100%; border: 0; background: #f6f8fc; }
+      [hidden] { display: none !important; }
+      .credit { display: flex; flex: none; justify-content: center; align-items: center;
+        min-height: 40px; background: #edf1f8; border-top: 1px solid #d9e0ed; }
+      .credit a { display: inline-flex; align-items: center; gap: .3em; padding: 7px 12px;
+        color: #4338ca; text-underline-offset: 3px; }
     `;
 
     const launcher = document.createElement('button');
@@ -121,11 +131,31 @@
     close.textContent = '×';
     actions.append(openTab, close);
     bar.append(title, actions);
-    panel.append(bar);
+    const placeholder = document.createElement('div');
+    placeholder.className = 'placeholder';
+    placeholder.setAttribute('role', 'status');
+    const statusTitle = document.createElement('strong');
+    statusTitle.textContent = 'Loading chat…';
+    const statusCopy = document.createElement('span');
+    statusCopy.textContent = 'Opening the Study Advisor.';
+    placeholder.append(statusTitle, statusCopy);
+
+    const footer = document.createElement('footer');
+    footer.className = 'credit';
+    const credit = document.createElement('a');
+    credit.href = 'http://hackontech.com/';
+    credit.target = '_blank';
+    credit.rel = 'noopener noreferrer';
+    const brand = document.createElement('strong');
+    brand.textContent = 'HackOnTech';
+    credit.append('Powered by ', brand);
+    footer.append(credit);
+    panel.append(bar, placeholder, footer);
     root.append(style, launcher, panel);
 
     const mobile = window.matchMedia('(max-width: 600px), (max-height: 500px) and (pointer: coarse)');
     let frame;
+    let loadTimer;
     const viewport = window.visualViewport;
 
     // On mobile the keyboard can shrink the visual viewport without resizing the layout viewport.
@@ -152,9 +182,14 @@
         openTab.href = chatUrl.href;
         frame = document.createElement('iframe');
         frame.title = 'Study Advisor conversation';
+        frame.hidden = true;
         frame.referrerPolicy = 'no-referrer';
         frame.src = frameUrl.href;
-        panel.append(frame);
+        footer.before(frame);
+        loadTimer = window.setTimeout(() => {
+          statusTitle.textContent = 'Chat couldn’t load here.';
+          statusCopy.textContent = 'Select “Open in new tab” to open Study Advisor directly.';
+        }, 8000);
       }
       showPanel();
       launcher.setAttribute('aria-expanded', 'true');
@@ -182,8 +217,13 @@
       closePanel();
     });
     window.addEventListener('message', (event) => {
-      if (frame && event.source === frame.contentWindow && event.origin === frameUrl.origin &&
-          event.data === 'study-advisor:close') closePanel();
+      if (!frame || event.source !== frame.contentWindow || event.origin !== frameUrl.origin) return;
+      if (event.data === 'study-advisor:close') closePanel();
+      if (event.data === 'study-advisor:ready') {
+        window.clearTimeout(loadTimer);
+        placeholder.hidden = true;
+        frame.hidden = false;
+      }
     });
     mobile.addEventListener('change', () => {
       if (!panel.open) return;

@@ -7,53 +7,56 @@
 <title>Study Advisor</title>
 <style>
   :root{
-    --bg:#0b0e1a; --card:#161a2c; --line:#282d44; --fg:#eef0f8; --mut:#9aa0b8;
-    --accent:#6366f1; --accent2:#8b5cf6; --warn:#f6c343;
-    --grad:linear-gradient(135deg,#6366f1,#8b5cf6);
+    color-scheme:light;
+    --bg:#f6f8fc; --card:#fff; --line:#d9e0ed; --fg:#17243b; --mut:#495873;
+    --accent:#4338ca; --warn:#825000; --code:#edf1f8;
+    --grad:linear-gradient(135deg,#4338ca,#5344ba);
   }
   *{box-sizing:border-box}
   body{margin:0;font:15px/1.6 system-ui,"Segoe UI",Roboto,sans-serif;color:var(--fg);height:100vh;height:100dvh;
     display:flex;flex-direction:column;
-    background:radial-gradient(1100px 560px at 50% -12%,#1a2040 0%,var(--bg) 60%);}
+    background:var(--bg);}
   header{padding:14px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:13px;
-    background:rgba(13,16,30,.55);backdrop-filter:blur(8px)}
+    background:var(--card)}
   .logo{width:40px;height:40px;border-radius:12px;background:var(--grad);display:grid;place-items:center;
-    font-size:20px;box-shadow:0 4px 14px rgba(99,102,241,.4)}
+    font-size:20px}
   .ttl b{font-size:17px;letter-spacing:.2px;display:block}
   .ttl .sub{color:var(--mut);font-size:12.5px}
   #chat{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:22px 18px;width:100%;max-width:860px;margin:0 auto}
   .row{display:flex;gap:10px;margin:0 0 18px;align-items:flex-end}
   .row.user{justify-content:flex-end}
   .av{width:32px;height:32px;border-radius:50%;flex-shrink:0;display:grid;place-items:center;font-size:16px;
-    background:var(--grad);box-shadow:0 2px 8px rgba(99,102,241,.35)}
+    background:#e7eaff}
   .bubble{padding:12px 15px;border-radius:17px;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;max-width:76%;
-    box-shadow:0 2px 10px rgba(0,0,0,.18)}
+    box-shadow:0 2px 8px #1624420e}
   .bot .bubble{background:var(--card);border:1px solid var(--line);border-bottom-left-radius:5px}
   .bot .bubble.warn{border-color:var(--warn)}
-  .user .bubble{background:linear-gradient(135deg,#4f46e5,#6366f1);color:#fff;border-bottom-right-radius:5px}
+  .user .bubble{background:var(--grad);color:#fff;border-bottom-right-radius:5px}
   .bubble b{color:inherit;font-weight:700}
   .src{margin-top:11px;font-size:12px;color:var(--mut);border-top:1px dashed var(--line);padding-top:8px}
-  .bubble a{color:#c7b3ff}
+  .bubble a{color:var(--accent)}
   .dots span{display:inline-block;width:6px;height:6px;margin:0 1px;border-radius:50%;background:var(--mut);
     animation:bl 1.2s infinite ease-in-out}
   .dots span:nth-child(2){animation-delay:.2s} .dots span:nth-child(3){animation-delay:.4s}
   @keyframes bl{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}
-  .wrap{border-top:1px solid var(--line);background:rgba(13,16,30,.55);backdrop-filter:blur(8px)}
+  .wrap{border-top:1px solid var(--line);background:var(--card)}
   form{display:flex;gap:10px;max-width:860px;width:100%;margin:0 auto;padding:14px 18px}
   input[type=text]{flex:1;min-width:0;padding:13px 16px;border-radius:14px;border:1px solid var(--line);
-    background:#10142a;color:var(--fg);font-size:15px;outline:none}
-  input[type=text]:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(99,102,241,.18)}
+    background:var(--card);color:var(--fg);font-size:15px;outline:none}
+  input[type=text]::placeholder{color:var(--mut)}
+  input[type=text]:focus-visible,form button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   form button{padding:0 20px;border:0;border-radius:14px;background:var(--grad);color:#fff;font-weight:600;
     font-size:15px;cursor:pointer;display:flex;align-items:center;gap:7px}
-  form button:disabled{opacity:.5;cursor:default}
-  .api-status{margin:0;padding:8px 12px;text-align:center;color:#f6c343;font-size:14px}
-  .credit{display:flex;justify-content:center;align-items:center;min-height:36px;
-    border-top:1px solid var(--line);background:#191d35;font-size:14px}
-  .credit a{display:inline-flex;align-items:center;gap:.3em;padding:6px 12px;
-    color:#e3d9ff;text-decoration:underline;text-underline-offset:3px}
-  .credit a:hover{color:#fff}
-  .credit a:focus-visible{outline:2px solid #c7b3ff;outline-offset:-2px;border-radius:4px}
-  code,pre{background:#0c0f1e;border:1px solid var(--line);border-radius:8px}
+  form button:disabled,input:disabled{background:#edf1f8;color:var(--mut);cursor:default}
+  .api-status{margin:0;padding:8px 12px;text-align:center;color:var(--warn);font-size:14px;background:#fff8e9}
+  .credit{display:flex;flex:none;justify-content:center;align-items:center;min-height:40px;
+    border-top:1px solid var(--line);background:#edf1f8;font-size:14px}
+  .credit a{display:inline-flex;align-items:center;gap:.3em;padding:7px 12px;
+    color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+  .credit a:hover{color:#312785}
+  .credit a:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:4px}
+  [data-widget-shell] .credit{display:none}
+  code,pre{background:var(--code);border:1px solid var(--line);border-radius:8px}
   pre{padding:10px;overflow:auto} code{padding:1px 5px}
   [data-embedded] header{padding:8px 14px}
   [data-embedded] header .logo,[data-embedded] header .ttl b{display:none}
@@ -78,7 +81,7 @@
     <div class="row bot"><div class="av">🎓</div><div class="bubble">Assalam o alaikum! 👋 I'm your Study Advisor — how can I help you today?</div></div>
   </div>
   <div class="wrap">
-    <p class="api-status" role="status" hidden>Chat is not connected yet. Please check back later.</p>
+    <p class="api-status" role="status" hidden>Preview only. Sending will be available once the chat service is connected.</p>
     <form id="f">
       <input id="q" type="text" placeholder="Type your question…" autocomplete="off" aria-label="Your question">
       <button id="b" type="submit">Send <span>➤</span></button>
@@ -101,15 +104,19 @@ if(!apiUrl){
   q.disabled=b.disabled=true;
   document.querySelector('.api-status').hidden=false;
 }
-const embedded=window.parent!==window && new URLSearchParams(location.search).get('embed')==='1';
+const params=new URLSearchParams(location.search);
+const embedded=window.parent!==window && params.get('embed')==='1';
 if(embedded){
   document.documentElement.dataset.embedded='';
+  if(params.get('widget-shell')==='1')document.documentElement.dataset.widgetShell='';
   document.addEventListener('keydown',e=>{
     if(e.key!=='Escape'||e.isComposing)return;
     e.preventDefault();
     // The host verifies the sender's window and origin. No conversation data crosses frames.
     window.parent.postMessage('study-advisor:close','*');
   });
+  // Only a readiness signal; the parent might be a local file with an opaque origin.
+  window.parent.postMessage('study-advisor:ready','*');
 }else if(window.parent===window){
   q.focus({preventScroll:true});
 }
