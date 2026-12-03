@@ -12,6 +12,8 @@
     frameUrl = new URL(chatUrl.href);
     frameUrl.searchParams.set('embed', '1');
     frameUrl.searchParams.set('widget-shell', '1');
+    // Version the chat document too so a renamed loader cannot show cached old branding.
+    if (!script.dataset.chatUrl) frameUrl.searchParams.set('widget-version', '3');
   } catch {
     return;
   }
@@ -89,7 +91,7 @@
     const launcher = document.createElement('button');
     launcher.type = 'button';
     launcher.className = 'launcher';
-    launcher.setAttribute('aria-label', 'Open Study Advisor chat');
+    launcher.setAttribute('aria-label', 'Open IIUI AI chat');
     launcher.setAttribute('aria-haspopup', 'dialog');
     launcher.setAttribute('aria-controls', 'study-advisor-panel');
     launcher.setAttribute('aria-expanded', 'false');
@@ -115,7 +117,7 @@
     bar.className = 'bar';
     const title = document.createElement('strong');
     title.id = 'study-advisor-title';
-    title.textContent = 'Study Advisor';
+    title.textContent = 'IIUI AI';
     const actions = document.createElement('div');
     actions.className = 'actions';
     const openTab = document.createElement('a');
@@ -123,11 +125,11 @@
     openTab.target = '_blank';
     openTab.rel = 'noopener noreferrer';
     openTab.textContent = 'Open in new tab';
-    openTab.setAttribute('aria-label', 'Open Study Advisor in a new tab');
+    openTab.setAttribute('aria-label', 'Open IIUI AI in a new tab');
     const close = document.createElement('button');
     close.type = 'button';
     close.className = 'close';
-    close.setAttribute('aria-label', 'Close Study Advisor chat');
+    close.setAttribute('aria-label', 'Close IIUI AI chat');
     close.textContent = '×';
     actions.append(openTab, close);
     bar.append(title, actions);
@@ -137,7 +139,7 @@
     const statusTitle = document.createElement('strong');
     statusTitle.textContent = 'Loading chat…';
     const statusCopy = document.createElement('span');
-    statusCopy.textContent = 'Opening the Study Advisor.';
+    statusCopy.textContent = 'Opening IIUI AI.';
     placeholder.append(statusTitle, statusCopy);
 
     const footer = document.createElement('footer');
@@ -181,26 +183,26 @@
       if (!frame) {
         openTab.href = chatUrl.href;
         frame = document.createElement('iframe');
-        frame.title = 'Study Advisor conversation';
+        frame.title = 'IIUI AI conversation';
         frame.hidden = true;
         frame.referrerPolicy = 'no-referrer';
         frame.src = frameUrl.href;
         footer.before(frame);
         loadTimer = window.setTimeout(() => {
           statusTitle.textContent = 'Chat couldn’t load here.';
-          statusCopy.textContent = 'Select “Open in new tab” to open Study Advisor directly.';
+          statusCopy.textContent = 'Select “Open in new tab” to open IIUI AI directly.';
         }, 8000);
       }
       showPanel();
       launcher.setAttribute('aria-expanded', 'true');
-      launcher.setAttribute('aria-label', 'Close Study Advisor chat');
+      launcher.setAttribute('aria-label', 'Close IIUI AI chat');
     }
 
     function closePanel() {
       if (!panel.open) return;
       panel.close();
       launcher.setAttribute('aria-expanded', 'false');
-      launcher.setAttribute('aria-label', 'Open Study Advisor chat');
+      launcher.setAttribute('aria-label', 'Open IIUI AI chat');
       launcher.focus({ preventScroll: true });
     }
 
