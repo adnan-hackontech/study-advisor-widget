@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="study-advisor-api-url" content="">
 <title>Study Advisor</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400;600&amp;family=Noto+Naskh+Arabic:wght@400;600&amp;display=swap" rel="stylesheet">
 <style>
   :root{
     color-scheme:light;
@@ -33,8 +36,12 @@
   .bot .bubble.warn{border-color:var(--warn)}
   .user .bubble{background:var(--grad);color:#fff;border-bottom-right-radius:5px}
   .bubble b{color:inherit;font-weight:700}
-  .src{margin-top:11px;font-size:12px;color:var(--mut);border-top:1px dashed var(--line);padding-top:8px}
+  .src{margin-top:11px;font-size:12px;color:var(--mut);border-top:1px dashed var(--line);padding-top:8px;
+    text-align:start;font:12px/1.6 system-ui,"Segoe UI",Roboto,sans-serif}
   .bubble a{color:var(--accent)}
+  .bubble.urdu,input.urdu{font-family:"Noto Nastaliq Urdu","Noto Naskh Arabic",serif}
+  .bubble.urdu{font-size:16.5px;line-height:2.15}
+  input.urdu{line-height:2}
   .dots span{display:inline-block;width:6px;height:6px;margin:0 1px;border-radius:50%;background:var(--mut);
     animation:bl 1.2s infinite ease-in-out}
   .dots span:nth-child(2){animation-delay:.2s} .dots span:nth-child(3){animation-delay:.4s}
@@ -49,6 +56,10 @@
     font-size:15px;cursor:pointer;display:flex;align-items:center;gap:7px}
   form button:disabled,input:disabled{background:#edf1f8;color:var(--mut);cursor:default}
   .api-status{margin:0;padding:8px 12px;text-align:center;color:var(--warn);font-size:14px;background:#fff8e9}
+  .disc{max-width:860px;margin:0 auto;padding:0 12px 10px;font-size:12px;line-height:1.5;
+    color:var(--mut);text-align:center}
+  .disc a{color:var(--accent);text-underline-offset:2px}
+  .disc a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
   .credit{display:flex;flex:none;justify-content:center;align-items:center;min-height:40px;
     border-top:1px solid var(--line);background:#edf1f8;font-size:14px}
   .credit a{display:inline-flex;align-items:center;gap:.3em;padding:7px 12px;
@@ -78,14 +89,15 @@
     <div class="ttl"><b>Study Advisor</b><span class="sub">Ask in English, Roman Urdu, or Urdu</span></div>
   </header>
   <div id="chat" role="log" aria-label="Conversation">
-    <div class="row bot"><div class="av">🎓</div><div class="bubble">Assalam o alaikum! 👋 I'm your Study Advisor — how can I help you today?</div></div>
+    <div class="row bot"><div class="av">🎓</div><div class="bubble" dir="auto">Assalam o alaikum! 👋 I'm your Study Advisor — how can I help you today?</div></div>
   </div>
   <div class="wrap">
     <p class="api-status" role="status" hidden>Preview only. Sending will be available once the chat service is connected.</p>
     <form id="f">
-      <input id="q" type="text" placeholder="Type your question…" autocomplete="off" aria-label="Your question">
+      <input id="q" type="text" dir="auto" placeholder="Type your question…" autocomplete="off" aria-label="Your question">
       <button id="b" type="submit">Send <span>➤</span></button>
     </form>
+    <p class="disc">Study Advisor can make mistakes. Double-check important details. Fee data is current to the <strong>Spring 2026</strong> schedule. For the latest, see the <a href="https://www.iiu.edu.pk/fee-structure/pakistani-students/" target="_blank" rel="noopener">official IIUI fee page</a>.</p>
   </div>
   <footer class="credit">
     <a href="http://hackontech.com/" target="_blank" rel="noopener noreferrer">Powered by <strong>HackOnTech</strong></a>
@@ -122,6 +134,9 @@ if(embedded){
 }
 const history=[];
 let memory=null;   // {note, slots} — the bot's running memory of this chat; echoed back each turn
+const arabicScript=/(?=\p{Letter})\p{Script=Arabic}/u;
+function updateInputFont(){q.classList.toggle('urdu',arabicScript.test(q.value));}
+q.addEventListener('input',updateInputFont);
 function appendMessage(bubble,text){
   const tokens=/```([\s\S]*?)```|`([^`\n]+)`|\*\*([^*]+)\*\*/g;
   let end=0;
@@ -142,7 +157,7 @@ function row(cls){const r=document.createElement('div');r.className='row '+cls;
   const bub=document.createElement('div');bub.className='bubble';r.append(bub);return {r,bub};}
 function appendRow(r){chat.append(r);chat.scrollTop=chat.scrollHeight;}
 function appendSources(bubble,sources){
-  const s=document.createElement('div');s.className='src';s.append('Sources: ');
+  const s=document.createElement('div');s.className='src';s.dir='ltr';s.append('Sources: ');
   const icons={pdf:'📄',html:'🌐',url:'🔗',video:'🎬'};
   sources.forEach((source,i)=>{
     if(i)s.append(' · ');
@@ -164,12 +179,14 @@ function appendSources(bubble,sources){
 }
 function add(text,cls,sources,warn){
   const {r,bub}=row(cls);if(warn)bub.classList.add('warn');
+  bub.dir='auto';
+  if(arabicScript.test(text))bub.classList.add('urdu');
   appendMessage(bub,text);
   if(sources?.length)appendSources(bub,sources);
   appendRow(r);
 }
 f.onsubmit=async e=>{e.preventDefault();const text=q.value.trim();if(!text||b.disabled)return;
-  add(text,'user');q.value='';b.disabled=true;
+  add(text,'user');q.value='';updateInputFont();b.disabled=true;
   const {r,bub}=row('bot');r.setAttribute('aria-hidden','true');
   const dots=document.createElement('span');dots.className='dots';
   for(let i=0;i<3;i++)dots.append(document.createElement('span'));
